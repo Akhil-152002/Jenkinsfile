@@ -1,0 +1,29 @@
+pipeline {
+    agent any
+    stages {
+        stage('Build') {
+            steps {
+                sh 'echo "Building from GitHub..."'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'echo "Running tests..."'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh 'echo "Deploying app..."'
+            }
+        }
+    }
+    post {
+        failure {
+            echo "Build failed in ${env.JOB_NAME} (Build #${env.BUILD_NUMBER})"
+            sh """
+                ansible-playbook fetch_and_send_logs.yml \
+                -e "job_name=${JOB_NAME} build_number=${BUILD_NUMBER}"
+            """
+        }
+    }
+}
